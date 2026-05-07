@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Köfte by salikhov gurman</title>
+{% load static %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --red:#C8102E;--red-dark:#a50d24;--red-light:#fff0f2;
+  --dark:#1C1C1E;--gray:#F2F2F7;--gray2:#E5E5EA;--gray3:#AEAEB2;
+  --text:#1C1C1E;--white:#FFFFFF;
+  --shadow:0 2px 16px rgba(0,0,0,0.10);--shadow-lg:0 8px 32px rgba(0,0,0,0.16);
+  --radius:16px;--font:'Nunito',sans-serif;
+}
+body{font-family:var(--font);background:var(--gray);color:var(--text);min-height:100vh}
+a{text-decoration:none;color:inherit}
+button{font-family:var(--font);cursor:pointer}
+img{display:block}
+
+/* === NAVBAR === */
+.navbar{
+  background:var(--white);height:64px;
+  display:flex;align-items:center;gap:12px;
+  padding:0 24px;position:sticky;top:0;z-index:100;
+  box-shadow:0 1px 0 rgba(0,0,0,0.08);
+}
+.menu-toggle{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--gray2);background:var(--white);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.brand-logo{height:40px;display:flex;align-items:center;gap:8px;font-size:18px;font-weight:900;color:var(--red);flex-shrink:0;}
+.brand-logo img{height:40px;border-radius:8px}
+.order-type-wrap{display:flex;background:var(--gray);border-radius:10px;padding:3px;gap:2px;flex-shrink:0;}
+.order-type-btn{padding:7px 18px;border-radius:8px;border:none;font-size:13px;font-weight:700;background:transparent;color:var(--gray3);transition:all .2s;}
+.order-type-btn.active{background:var(--white);color:var(--red);box-shadow:0 1px 4px rgba(0,0,0,0.12)}
+.location-pill{display:flex;align-items:center;gap:6px;padding:8px 14px;border:1.5px solid var(--gray2);border-radius:10px;background:var(--white);font-size:13px;font-weight:600;cursor:pointer;flex-shrink:0;transition:border-color .2s;}
+.location-pill:hover{border-color:var(--red)}
+.nav-right{display:flex;align-items:center;gap:8px;margin-left:auto}
+.icon-btn{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--gray2);background:var(--white);display:flex;align-items:center;justify-content:center;font-size:18px;transition:all .2s;}
+.icon-btn:hover{border-color:var(--red);color:var(--red)}
+.lang-wrap{position:relative}
+.lang-btn{display:flex;align-items:center;gap:5px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--gray2);background:var(--white);font-size:13px;font-weight:700;transition:all .2s;}
+.lang-btn:hover{border-color:var(--red)}
+.lang-drop{display:none;position:absolute;top:calc(100% + 8px);right:0;background:var(--white);border:1.5px solid var(--gray2);border-radius:12px;overflow:hidden;z-index:300;min-width:150px;box-shadow:var(--shadow-lg);}
+.lang-drop.open{display:block;animation:fadeDown .15s ease}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.lang-opt{padding:11px 18px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:10px;transition:background .15s;}
+.lang-opt:hover{background:var(--gray)}
+.cart-nav-btn{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;background:var(--red);color:var(--white);border:none;font-size:12px;font-weight:700;transition:all .2s;position:relative;}
+.cart-nav-btn:hover{background:var(--red-dark);transform:translateY(-1px)}
+.cart-count-badge{background:var(--white);color:var(--red);width:18px;height:18px;border-radius:50%;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;}
+.login-nav-btn{padding:9px 18px;border-radius:10px;border:1.5px solid var(--gray2);background:var(--white);font-size:13px;font-weight:700;transition:all .2s;}
+.login-nav-btn:hover{border-color:var(--red);color:var(--red)}
+
+/* User button (image 9 style) */
+.user-wrap{position:relative;display:none}
+.user-nav-btn{display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:10px;border:1.5px solid var(--red-light);background:var(--red-light);font-size:13px;font-weight:700;color:var(--red);cursor:pointer;}
+
+/* User dropdown (image 10 style) */
+.user-drop{display:none;position:absolute;top:calc(100% + 8px);right:0;background:var(--white);border-radius:14px;overflow:hidden;z-index:500;min-width:200px;box-shadow:0 4px 24px rgba(0,0,0,0.14);border:1px solid var(--gray2);}
+.user-drop.open{display:block;animation:fadeDown .15s ease}
+.user-drop-item{padding:14px 20px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:12px;transition:background .15s;color:var(--text);}
+.user-drop-item:hover{background:var(--gray)}
+.user-drop-item.danger{color:#c00}
+
+/* === CHECKOUT MODAL === */
+.checkout-modal-box{background:var(--white);border-radius:20px;width:100%;max-width:460px;position:relative;overflow:hidden;animation:zoomIn .2s ease;max-height:90vh;overflow-y:auto;}
+.checkout-inner{padding:28px 28px 24px}
+.checkout-title{font-size:20px;font-weight:900;margin-bottom:4px;letter-spacing:-.5px}
+.checkout-sub{font-size:13px;color:var(--gray3);font-weight:600;margin-bottom:20px}
+.checkout-section{margin-bottom:20px}
+.checkout-label{font-size:12px;font-weight:800;color:var(--gray3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px}
+.order-type-tabs{display:flex;background:var(--gray);border-radius:12px;padding:4px;gap:3px;margin-bottom:0}
+.ot-tab{flex:1;padding:10px;border:none;border-radius:9px;font-size:13px;font-weight:700;background:transparent;color:var(--gray3);cursor:pointer;transition:all .2s;font-family:var(--font);}
+.ot-tab.active{background:var(--white);color:var(--red);box-shadow:0 1px 6px rgba(0,0,0,0.12)}
+.address-wrap{position:relative}
+.address-textarea{width:100%;padding:13px 46px 13px 14px;border-radius:12px;border:1.5px solid var(--gray2);outline:none;font-size:14px;font-weight:600;font-family:var(--font);resize:none;min-height:80px;transition:border-color .2s;line-height:1.5}
+.address-textarea:focus{border-color:var(--red)}
+.loc-btn{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:9px;border:1.5px solid var(--gray2);background:var(--white);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;transition:all .2s;}
+.loc-btn:hover{border-color:var(--red);background:var(--red-light)}
+.loc-loading{animation:spin 1s linear infinite;display:inline-block}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.comment-input{width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid var(--gray2);outline:none;font-size:14px;font-weight:600;font-family:var(--font);resize:none;min-height:60px;transition:border-color .2s;line-height:1.5}
+.comment-input:focus{border-color:var(--red)}
+.checkout-order-summary{background:var(--gray);border-radius:12px;padding:14px 16px;margin-bottom:20px}
+.co-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;padding:4px 0}
+.co-total{font-size:16px;font-weight:900;color:var(--red);border-top:1.5px solid var(--gray2);padding-top:10px;margin-top:6px}
+.place-order-btn{width:100%;padding:16px;border-radius:14px;background:var(--red);color:var(--white);border:none;font-size:16px;font-weight:800;transition:all .2s;font-family:var(--font);}
+.place-order-btn:hover{background:var(--red-dark);transform:translateY(-1px)}
+.place-order-btn:disabled{opacity:.6;cursor:not-allowed;transform:none}
+
+/* === SUCCESS MODAL === */
+.success-modal-box{background:var(--white);border-radius:20px;width:100%;max-width:360px;padding:40px 28px;text-align:center;animation:zoomIn .2s ease}
+.success-icon{font-size:64px;margin-bottom:16px}
+.success-title{font-size:22px;font-weight:900;margin-bottom:8px}
+.success-sub{font-size:14px;color:var(--gray3);font-weight:600;line-height:1.6;margin-bottom:24px}
+.success-close-btn{padding:14px 32px;border-radius:12px;background:var(--red);color:var(--white);border:none;font-size:15px;font-weight:800;font-family:var(--font);cursor:pointer;transition:all .2s}
+.success-close-btn:hover{background:var(--red-dark)}
+
+.cat-wrap{background:var(--white);padding:16px 24px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-bottom:1px solid var(--gray2);}
+.filter-chip{display:flex;align-items:center;gap:7px;padding:9px 16px;border-radius:24px;border:1.5px solid var(--gray2);background:var(--white);font-size:13px;font-weight:700;transition:all .2s;}
+.filter-chip:hover{border-color:var(--red);color:var(--red)}
+.cat-chip{display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:24px;border:1.5px solid var(--gray2);background:var(--white);font-size:13px;font-weight:700;transition:all .2s;white-space:nowrap;}
+.cat-chip img{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#eee}
+.cat-chip:hover,.cat-chip.active{border-color:var(--red);color:var(--red);background:var(--red-light);}
+.cat-chip.active{border:2px solid var(--red);box-shadow:0 0 0 1px var(--red);}
+
+/* Sticky category nav tabs (image 4,6 style) */
+.cat-nav{background:var(--white);display:none;align-items:center;border-bottom:1px solid var(--gray2);position:sticky;top:64px;z-index:90;overflow-x:auto;scrollbar-width:none;}
+.cat-nav::-webkit-scrollbar{display:none}
+.cat-nav-item{padding:14px 20px;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer;color:var(--gray3);border:none;background:none;border-bottom:2px solid transparent;transition:all .2s;flex-shrink:0;}
+.cat-nav-item.active{color:var(--text);border-bottom-color:var(--text)}
+.cat-nav-item:hover{color:var(--text)}
+
+/* === MAIN CONTENT === */
+.content{max-width:1200px;margin:0 auto;padding:28px 24px}
+.section-head{font-size:26px;font-weight:900;margin-bottom:20px;letter-spacing:-0.5px;}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;margin-bottom:44px;}
+
+/* === CARD - RED background, white text (image 3 style) === */
+.card{background:var(--red);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:box-shadow .22s,transform .22s;box-shadow:0 2px 12px rgba(200,16,46,0.2);}
+.card:hover{box-shadow:0 8px 28px rgba(200,16,46,0.35);transform:translateY(-3px);}
+.card-img-wrap{position:relative;overflow:hidden;height:190px;background:rgba(0,0,0,0.15)}
+.card-img-wrap img{width:100%;height:100%;object-fit:cover;transition:transform .3s;}
+.card:hover .card-img-wrap img{transform:scale(1.04)}
+.unavail-badge{position:absolute;top:10px;left:10px;background:rgba(0,0,0,0.55);color:white;font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;}
+.card-body{padding:14px 14px 12px}
+.card-price{color:var(--white);font-size:19px;font-weight:900;margin-bottom:4px}
+.card-name{font-size:14px;font-weight:700;margin-bottom:2px;line-height:1.35;color:var(--white)}
+.card-weight{color:rgba(255,255,255,0.7);font-size:12px;font-weight:600;margin-bottom:10px}
+.add-btn{width:100%;padding:10px 0;border-radius:10px;border:1.5px solid rgba(255,255,255,0.4);background:rgba(255,255,255,0.15);font-size:13px;font-weight:700;color:var(--white);display:flex;align-items:center;justify-content:center;gap:6px;transition:all .2s;}
+.add-btn:hover{background:rgba(255,255,255,0.28);border-color:rgba(255,255,255,0.7)}
+.qty-ctrl{display:flex;align-items:center;border:1.5px solid rgba(255,255,255,0.5);border-radius:10px;overflow:hidden;width:100%;}
+.qty-b{background:rgba(255,255,255,0.15);border:none;padding:10px 16px;font-size:20px;font-weight:700;color:var(--white);transition:background .15s;flex-shrink:0;}
+.qty-b:hover{background:rgba(255,255,255,0.3)}
+.qty-n{flex:1;text-align:center;font-size:15px;font-weight:800;color:var(--white)}
+
+/* === FILTER POPUP === */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:400;}
+.overlay.open{display:block;animation:fadein .15s}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.filter-box{position:absolute;left:24px;top:140px;background:var(--white);border-radius:var(--radius);padding:22px 20px;width:300px;box-shadow:var(--shadow-lg);animation:slideUp .2s ease;}
+@keyframes slideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.filter-box h3{font-size:15px;font-weight:900;display:flex;justify-content:space-between;margin-bottom:14px;}
+.fopt{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--gray2);cursor:pointer;}
+.fopt:last-of-type{border:none}
+.fopt span{font-size:14px;font-weight:600}
+.radio{width:22px;height:22px;border-radius:50%;border:2px solid var(--gray2);display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.radio.on{border-color:var(--red);background:var(--red)}
+.radio.on::after{content:'';width:8px;height:8px;border-radius:50%;background:var(--white)}
+.apply-btn{width:100%;padding:13px;margin-top:14px;background:var(--red);color:var(--white);border:none;border-radius:10px;font-size:15px;font-weight:800;transition:background .2s;}
+.apply-btn:hover{background:var(--red-dark)}
+
+/* === MODAL BASE === */
+.modal-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:500;justify-content:center;align-items:center;padding:20px;}
+.modal-ov.open{display:flex;animation:fadein .18s}
+.modal-box{background:var(--white);border-radius:20px;width:100%;max-width:420px;position:relative;overflow:hidden;animation:zoomIn .2s ease;}
+@keyframes zoomIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.mclose{position:absolute;top:14px;right:14px;width:32px;height:32px;border-radius:50%;background:var(--gray);border:none;font-size:16px;color:var(--gray3);display:flex;align-items:center;justify-content:center;transition:all .15s;z-index:2;}
+.mclose:hover{background:var(--gray2);color:var(--dark)}
+
+/* === LOGIN MODAL === */
+.login-inner{padding:32px 28px 28px}
+.modal-title{font-size:22px;font-weight:900;text-align:center;margin-bottom:22px;letter-spacing:-.5px}
+.field-label{font-size:12px;font-weight:700;color:var(--gray3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.phone-row{display:flex;border:1.5px solid var(--gray2);border-radius:12px;overflow:hidden;margin-bottom:14px;transition:border-color .2s;}
+.phone-row:focus-within{border-color:var(--red)}
+.prefix{padding:13px 14px;background:var(--gray);font-size:15px;font-weight:800;border-right:1.5px solid var(--gray2);}
+.phone-inp{flex:1;padding:13px 14px;border:none;outline:none;font-size:15px;font-weight:600;font-family:var(--font)}
+.agree-note{font-size:12px;color:var(--gray3);margin-bottom:18px;line-height:1.5}
+.agree-note a{color:var(--red);font-weight:700}
+.submit-btn{width:100%;padding:15px;border-radius:12px;background:var(--red);color:var(--white);border:none;font-size:16px;font-weight:800;margin-bottom:16px;transition:all .2s;}
+.submit-btn:hover{background:var(--red-dark);transform:translateY(-1px)}
+.divider{display:flex;align-items:center;gap:12px;color:var(--gray3);font-size:13px;font-weight:600;margin-bottom:16px;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--gray2)}
+.google-btn{width:100%;padding:13px;border-radius:12px;border:1.5px solid var(--gray2);background:var(--white);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;transition:all .2s;}
+.google-btn:hover{border-color:var(--gray3);background:var(--gray)}
+.otp-wrap{display:flex;gap:10px;justify-content:center;margin-bottom:20px}
+.otp-inp{width:52px;height:58px;text-align:center;border:1.5px solid var(--gray2);border-radius:12px;font-size:24px;font-weight:900;font-family:var(--font);outline:none;transition:border-color .2s;}
+.otp-inp:focus{border-color:var(--red)}
+.otp-desc{text-align:center;color:var(--gray3);font-size:13px;font-weight:600;margin-bottom:20px}
+.back-link{text-align:center;font-size:13px;color:var(--gray3);font-weight:600;cursor:pointer;margin-top:12px}
+.back-link:hover{color:var(--red)}
+.pinput{width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid var(--gray2);outline:none;font-size:15px;font-weight:600;font-family:var(--font);margin-bottom:12px;transition:border-color .2s;}
+.pinput:focus{border-color:var(--red)}
+
+/* === ITEM MODAL (image 4 style) === */
+.item-modal-box{max-width:780px;width:100%;border-radius:20px;overflow:hidden;background:var(--white);display:flex;animation:zoomIn .2s ease;}
+.item-modal-img{width:42%;object-fit:cover;min-height:360px;background:#f0f0f0;flex-shrink:0;}
+.item-modal-body{padding:28px 28px 24px;flex:1;position:relative}
+.iname{font-size:22px;font-weight:900;margin-bottom:8px;}
+.idesc{font-size:13px;color:var(--gray3);margin-bottom:10px;line-height:1.55}
+.avail-badge{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--red);margin-bottom:10px;}
+.unavail-txt{font-size:13px;font-weight:700;color:var(--gray3);margin-bottom:10px}
+.stars-row{display:flex;align-items:center;gap:4px;margin-bottom:4px}
+.star{font-size:17px;color:#FFB800}
+.star.empty{color:var(--gray2)}
+.rating-num{font-size:14px;font-weight:800;margin-left:4px}
+.reviews-txt{font-size:12px;color:var(--gray3);font-weight:600;margin-left:8px}
+.price-lbl{font-size:12px;font-weight:700;color:var(--gray3);text-transform:uppercase;letter-spacing:.5px;margin-top:16px}
+.big-price{font-size:30px;font-weight:900;color:var(--red);margin-bottom:18px;}
+.modal-actions{display:flex;gap:12px;align-items:center}
+.modal-qty{flex-shrink:0;width:130px;display:flex;align-items:center;border:1.5px solid var(--red);border-radius:10px;overflow:hidden;}
+.modal-qty .qty-b{background:var(--white);border:none;padding:10px 14px;font-size:20px;font-weight:700;color:var(--red);transition:background .15s;flex-shrink:0;}
+.modal-qty .qty-b:hover{background:var(--red-light)}
+.modal-qty .qty-n{flex:1;text-align:center;font-size:15px;font-weight:800;color:var(--red)}
+.modal-add-btn{flex:1;padding:14px;border-radius:12px;background:var(--red);color:var(--white);border:none;font-size:15px;font-weight:800;transition:all .2s;}
+.modal-add-btn:hover{background:var(--red-dark)}
+
+/* === CART PANEL === */
+.cart-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:600;}
+.cart-backdrop.open{display:block}
+.cart-panel{position:fixed;top:0;right:-500px;width:460px;height:100vh;background:var(--white);z-index:700;display:flex;flex-direction:column;transition:right .3s cubic-bezier(.4,0,.2,1);box-shadow:-4px 0 32px rgba(0,0,0,0.18);}
+.cart-panel.open{right:0}
+.cart-head{padding:20px 24px;border-bottom:1px solid var(--gray2);display:flex;align-items:center;}
+.cart-head h2{font-size:20px;font-weight:900;flex:1;}
+.cart-clear-btn{display:flex;align-items:center;gap:6px;color:var(--red);font-size:13px;font-weight:700;background:none;border:none;margin-right:10px;}
+.cart-body{flex:1;overflow-y:auto;padding:16px 24px}
+.citem{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--gray2);}
+.citem img{width:64px;height:64px;border-radius:12px;object-fit:cover;background:#f0f0f0;flex-shrink:0;}
+.citem-info{flex:1;min-width:0}
+.citem-name{font-size:14px;font-weight:700;margin-bottom:3px}
+.citem-price{font-size:13px;color:var(--gray3);font-weight:600}
+.cart-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:12px;color:var(--gray3);}
+.cart-empty .emoji{font-size:52px}
+.cart-empty p{font-size:16px;font-weight:700}
+.cart-foot{padding:18px 24px;border-top:1px solid var(--gray2)}
+.total-row{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600;margin-bottom:6px;}
+.total-row.big{font-size:17px;font-weight:900;margin-bottom:16px}
+.checkout-btn{width:100%;padding:16px;border-radius:14px;background:var(--red);color:var(--white);border:none;font-size:16px;font-weight:900;transition:all .2s;}
+.checkout-btn:hover{background:var(--red-dark);transform:translateY(-1px)}
+.cart-qty-ctrl{display:flex;align-items:center;border:1.5px solid var(--red);border-radius:10px;overflow:hidden;width:120px;flex-shrink:0;}
+.cart-qty-b{background:var(--white);border:none;padding:8px 12px;font-size:18px;font-weight:700;color:var(--red);transition:background .15s;flex-shrink:0;}
+.cart-qty-b:hover{background:var(--red-light)}
+.cart-qty-n{flex:1;text-align:center;font-size:14px;font-weight:800;color:var(--red)}
+
+/* === SEARCH === */
+.search-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:800;justify-content:center;align-items:flex-start;padding-top:80px;}
+.search-ov.open{display:flex;animation:fadein .18s}
+.search-box{background:var(--white);border-radius:16px;width:90%;max-width:540px;overflow:hidden;box-shadow:var(--shadow-lg);animation:zoomIn .2s ease;}
+.search-row{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--gray2);}
+.search-inp{flex:1;border:none;outline:none;font-size:16px;font-weight:600;font-family:var(--font);}
+.search-results{max-height:380px;overflow-y:auto}
+.sres{display:flex;align-items:center;gap:14px;padding:12px 20px;cursor:pointer;border-bottom:1px solid var(--gray2);transition:background .15s;}
+.sres:hover{background:var(--gray)}
+.sres img{width:52px;height:52px;border-radius:10px;object-fit:cover;background:#eee}
+.sres-name{font-size:14px;font-weight:700}
+.sres-price{font-size:13px;color:var(--red);font-weight:800;margin-top:2px}
+
+/* === FOOTER (image 2 style) === */
+footer{background:var(--white);padding:48px 48px 28px;margin-top:20px;border-top:1px solid var(--gray2);}
+.foot-inner{max-width:1200px;margin:0 auto;display:flex;gap:72px;margin-bottom:36px;align-items:flex-start;flex-wrap:wrap;}
+.foot-logo img{height:48px;border-radius:8px}
+.foot-col{display:flex;flex-direction:column;gap:18px}
+.foot-col a{color:var(--red);font-size:15px;font-weight:700;transition:opacity .2s;}
+.foot-col a:hover{opacity:.7}
+.foot-phone-col{margin-left:auto}
+.foot-phone{font-size:28px;font-weight:900;color:var(--text);margin-bottom:8px;}
+.foot-hours{font-size:14px;font-weight:600;color:var(--gray3)}
+.foot-copy{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--gray2);padding-top:20px;color:var(--gray3);font-size:13px;font-weight:600;}
+
+/* === TOAST === */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--dark);color:var(--white);padding:12px 24px;border-radius:30px;font-size:14px;font-weight:700;z-index:9999;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap;box-shadow:var(--shadow-lg);}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:700px){
+  .navbar{padding:0 14px;gap:8px;height:56px}
+  .order-type-wrap,.location-pill{display:none}
+  .cat-wrap{padding:12px 14px}
+  .content{padding:16px 14px}
+  .menu-grid{grid-template-columns:repeat(2,1fr);gap:12px}
+  .item-modal-box{flex-direction:column;max-width:100%}
+  .item-modal-img{width:100%;min-height:220px;max-height:250px}
+  .cart-panel{width:100%;right:-100%}
+  .section-head{font-size:20px}
+  .foot-inner{gap:28px}
+  .foot-phone-col{margin-left:0}
+  .foot-phone{font-size:22px}
+}
+@media(max-width:420px){
+  .menu-grid{grid-template-columns:1fr 1fr}
+  .card-price{font-size:15px}
+}
+</style>
+</head>
+<body data-lang="{{ lang }}">
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <button class="menu-toggle icon-btn">☰</button>
+  <div class="brand-logo">
+    <img src="{% static 'img/logo.png' %}" onerror="this.style.display='none'" alt="Hamdusta">
+  </div>
+  <div class="order-type-wrap">
+    <button class="order-type-btn active" id="btn-delivery" onclick="setOrderType('delivery')">Yetkazish</button>
+    <button class="order-type-btn" id="btn-pickup" onclick="setOrderType('pickup')">Olib ketish</button>
+  </div>
+  <button class="location-pill">
+    <span>📍</span>
+    <span id="loc-text">Abdulla Qodiriy 25A</span>
+    <span style="font-size:10px;color:var(--gray3)">▾</span>
+  </button>
+  <div class="nav-right">
+    <button class="icon-btn" onclick="openSearch()">🔍</button>
+    <div class="lang-wrap">
+      <button class="lang-btn" onclick="toggleLangDrop(event)">
+        <span id="lang-flag">{% if lang == 'ru' %}🇷🇺{% elif lang == 'en' %}🇬🇧{% else %}🇺🇿{% endif %}</span>
+        <span id="lang-lbl">{% if lang == 'ru' %}Ру{% elif lang == 'en' %}En{% else %}O'z{% endif %}</span>
+        <span style="font-size:10px;color:var(--gray3)">▾</span>
+      </button>
+      <div class="lang-drop" id="lang-drop">
+        <div class="lang-opt" onclick="changeLang('uz',event)">🇺🇿 O'zbek</div>
+        <div class="lang-opt" onclick="changeLang('ru',event)">🇷🇺 Русский</div>
+        <div class="lang-opt" onclick="changeLang('en',event)">🇬🇧 English</div>
+      </div>
+    </div>
+    <button class="cart-nav-btn" id="cart-nav-btn" onclick="openCart()">
+      🛒 <span id="cart-nav-total">0 UZS</span>
+      <span class="cart-count-badge" id="cart-count" style="display:none">0</span>
+    </button>
+    <button class="login-nav-btn" id="login-btn" onclick="openLogin()">Kirish</button>
+    <!-- User wrap (image 9,10) -->
+    <div class="user-wrap" id="user-wrap">
+      <button class="user-nav-btn" id="user-btn" onclick="toggleUserDrop(event)">
+        👤 <span id="user-lbl"></span> <span style="font-size:10px">▾</span>
+      </button>
+      <div class="user-drop" id="user-drop">
+        <div class="user-drop-item">👤 Profil</div>
+        <div class="user-drop-item" onclick="alert('Buyurtmalar')">🛍 Mening buyurtmalarim</div>
+        <div class="user-drop-item danger" onclick="window.location='/auth/logout/'">↩ Chiqish</div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- CATEGORY CHIPS (image 1 style) -->
+<div class="cat-wrap" id="cat-wrap">
+  <button class="filter-chip" onclick="openFilter()">⚙ Filtrlar</button>
+</div>
+
+<!-- STICKY CAT NAV (image 4/6 style) -->
+<div class="cat-nav" id="cat-nav"></div>
+
+<!-- MAIN -->
+<div class="content" id="content"><div id="menu-secs"></div></div>
+
+<!-- FOOTER (image 2 style) -->
+<footer>
+  <div class="foot-inner">
+    <div class="foot-logo">
+      <img src="{% static 'img/logo.png' %}" onerror="this.style.display='none'">
+    </div>
+    <div class="foot-col">
+      <a href="#">Biz haqimizda</a>
+      <a href="#">Aksiyalar</a>
+      <a href="#">Filiallar</a>
+    </div>
+    <div class="foot-col">
+      <a href="#">Kontaktlar</a>
+      <a href="#">Fikr qoldirish</a>
+    </div>
+    <div class="foot-phone-col">
+      <div class="foot-phone">+998 99 221 11 11</div>
+      <div class="foot-hours">Har kuni 11:00 dan 02:00 gacha</div>
+    </div>
+  </div>
+  <div class="foot-copy">
+    <span>© 2026 . Barcha huquqlar himoyalangan.</span>
+    <span>Powered by Delever</span>
+  </div>
+</footer>
+
+<!-- FILTER -->
+<div class="overlay" id="filter-ov" onclick="closeFilterOv(event)">
+  <div class="filter-box">
+    <h3>Saralash <span style="color:var(--red);font-size:13px;cursor:pointer" onclick="resetSort()">Qayta o'rnatish</span></h3>
+    <div class="fopt" onclick="pickSort('az')"><span>A dan Z gacha</span><div class="radio" id="r-az"></div></div>
+    <div class="fopt" onclick="pickSort('rating')"><span>Mijoz reytinglari bo'yicha</span><div class="radio" id="r-rating"></div></div>
+    <div class="fopt" onclick="pickSort('price_asc')"><span>Avval arzonroq</span><div class="radio" id="r-price_asc"></div></div>
+    <div class="fopt" onclick="pickSort('price_desc')"><span>Avval qimmatroq</span><div class="radio" id="r-price_desc"></div></div>
+    <button class="apply-btn" onclick="applySort()">Filtrlash</button>
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="modal-ov" id="login-ov">
+  <div class="modal-box">
+    <button class="mclose" onclick="closeOv('login-ov')">✕</button>
+    <div class="login-inner" id="s-name">
+      <div style="font-size:40px;text-align:center;margin-bottom:12px">🍽</div>
+      <div class="modal-title">Kirish</div>
+      <input class="pinput" id="reg-fn" type="text" placeholder="Ism" autocomplete="given-name">
+      <input class="pinput" id="reg-ln" type="text" placeholder="Familya" autocomplete="family-name">
+      <button class="submit-btn" onclick="registerUser()">Kirish</button>
+    </div>
+  </div>
+</div>
+
+<!-- ITEM MODAL (image 4 style) -->
+<div class="modal-ov" id="item-ov">
+  <div class="item-modal-box">
+    <img id="im-img" class="item-modal-img" src="" alt="">
+    <div class="item-modal-body">
+      <button class="mclose" onclick="closeOv('item-ov')">✕</button>
+      <div class="iname" id="im-name"></div>
+      <div class="idesc" id="im-desc"></div>
+      <div id="im-avail"></div>
+      <div class="stars-row" id="im-stars"></div>
+      <div class="price-lbl">Narxi</div>
+      <div class="big-price" id="im-price"></div>
+      <div class="modal-actions">
+        <div class="modal-qty">
+          <button class="qty-b" onclick="mQty(-1)">−</button>
+          <span class="qty-n" id="im-qty">1</span>
+          <button class="qty-b" onclick="mQty(1)">+</button>
+        </div>
+        <button class="modal-add-btn" onclick="addFromModal()">Qo'shish</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CART -->
+<div class="cart-backdrop" id="cart-bd" onclick="closeCart()"></div>
+<div class="cart-panel" id="cart-panel">
+  <div class="cart-head">
+    <h2>Savat</h2>
+    <button class="cart-clear-btn" onclick="clearCart()">🗑 Tozalash</button>
+    <button class="mclose" style="position:static;margin:0" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-body" id="cart-body"></div>
+  <div class="cart-foot" id="cart-foot" style="display:none">
+    <div class="total-row"><span>Buyurtma summasi</span><span id="c-sum"></span></div>
+    <div class="total-row big"><span>To'lov uchun</span><span id="c-pay"></span></div>
+    <button class="checkout-btn" onclick="checkout()">Rasmiylashtirishga o'tish</button>
+  </div>
+</div>
+
+<!-- SEARCH -->
+<div class="search-ov" id="search-ov" onclick="closeSearchOv(event)">
+  <div class="search-box">
+    <div class="search-row">
+      <span style="font-size:20px">🔍</span>
+      <input class="search-inp" id="srch-inp" oninput="doSearch(this.value)" placeholder="Qidirish...">
+      <button class="mclose" style="position:static;margin:0" onclick="closeSearch()">✕</button>
+    </div>
+    <div class="search-results" id="srch-res"></div>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-ov" id="checkout-ov" onclick="closeCheckoutOv(event)">
+  <div class="checkout-modal-box">
+    <button class="mclose" onclick="closeOv('checkout-ov')">✕</button>
+    <div class="checkout-inner">
+      <div style="font-size:36px;text-align:center;margin-bottom:10px">🛍</div>
+      <div class="checkout-title" style="text-align:center">Buyurtmani rasmiylashtirish</div>
+      <div class="checkout-sub" style="text-align:center">Ma'lumotlarni to'ldiring va buyurtma bering</div>
+
+      <div class="checkout-section">
+        <div class="checkout-label">Buyurtma turi</div>
+        <div class="order-type-tabs">
+          <button class="ot-tab active" id="ot-delivery" onclick="setCheckoutType('delivery')">🚗 Yetkazib berish</button>
+          <button class="ot-tab" id="ot-pickup" onclick="setCheckoutType('pickup')">🏃 Olib ketish</button>
+        </div>
+      </div>
+
+      <div class="checkout-section" id="address-section">
+        <div class="checkout-label">Yetkazish manzili</div>
+        <div class="address-wrap">
+          <textarea class="address-textarea" id="checkout-address" placeholder="Ko'cha, uy raqami, kvartira..."></textarea>
+          <button class="loc-btn" id="loc-btn" onclick="getMyLocation()" title="Joriy joylashuvni aniqlash">📍</button>
+        </div>
+        <div style="font-size:11px;color:var(--gray3);font-weight:600;margin-top:6px">📍 Joylashuvni avtomatik aniqlash uchun tugmani bosing</div>
+      </div>
+
+      <div class="checkout-section">
+        <div class="checkout-label">Izoh (ixtiyoriy)</div>
+        <textarea class="comment-input" id="checkout-comment" placeholder="Telefon raqam..."></textarea>
+      </div>
+
+      <div class="checkout-order-summary" id="checkout-summary">
+        <div id="checkout-items-list"></div>
+        <div class="co-row co-total">
+          <span>Jami</span>
+          <span id="checkout-total" style="color:var(--red)"></span>
+        </div>
+      </div>
+
+      <button class="place-order-btn" id="place-order-btn" onclick="placeOrderFinal()">
+        Buyurtma berish
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-ov" id="success-ov">
+  <div class="success-modal-box">
+    <div class="success-icon">✅</div>
+    <div class="success-title">Buyurtma qabul qilindi!</div>
+    <div class="success-sub">Buyurtmangiz muvaffaqiyatli yuborildi.<br>Tez orada siz bilan bog'lanamiz.</div>
+    <button class="success-close-btn" onclick="closeOv('success-ov')">Davom etish</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let lang='{{ lang }}',sort='',activeCat='all',allItems=[],allCats=[],cart={},curItem=null,mQtyVal=1,curUser=null,orderType='delivery';
+
+// Lang dropdown
+function toggleLangDrop(e){e.stopPropagation();document.getElementById('lang-drop').classList.toggle('open')}
+document.addEventListener('click',()=>{
+  document.getElementById('lang-drop').classList.remove('open');
+  const ud=document.getElementById('user-drop');if(ud)ud.classList.remove('open');
+});
+function changeLang(l,e){
+  if(e&&e.stopPropagation)e.stopPropagation();lang=l;
+  document.getElementById('lang-drop').classList.remove('open');
+  const F={uz:'🇺🇿',ru:'🇷🇺',en:'🇬🇧'},L={uz:"O'z",ru:"Ру",en:"En"};
+  document.getElementById('lang-flag').textContent=F[l];
+  document.getElementById('lang-lbl').textContent=L[l];
+  fetch('/api/set-language/'+l+'/').then(()=>{loadCats();loadMenu()});
+}
+
+function setOrderType(tp){
+  orderType=tp;
+  document.getElementById('btn-delivery').classList.toggle('active',tp==='delivery');
+  document.getElementById('btn-pickup').classList.toggle('active',tp==='pickup');
+}
+
+// User dropdown (image 10)
+function toggleUserDrop(e){
+  e.stopPropagation();
+  document.getElementById('user-drop').classList.toggle('open');
+}
+
+// Load data
+async function loadCats(){
+  const r=await fetch('/api/categories/');
+  const d=await r.json();
+  allCats=d.categories;renderCats();renderCatNav();
+}
+function renderCats(){
+  const bar=document.getElementById('cat-wrap');
+  bar.querySelectorAll('.cat-chip').forEach(b=>b.remove());
+  bar.appendChild(makeChip('all',null,'Hammasi',activeCat==='all'));
+  allCats.forEach(c=>bar.appendChild(makeChip(c.id,c.image,c.name,activeCat==c.id)));
+}
+function renderCatNav(){
+  const nav=document.getElementById('cat-nav');nav.innerHTML='';
+  allCats.forEach(c=>{
+    const btn=document.createElement('button');
+    btn.className='cat-nav-item'+(activeCat==c.id?' active':'');
+    btn.textContent=c.name;
+    btn.onclick=()=>filterCat(c.id,null);
+    nav.appendChild(btn);
+  });
+}
+function makeChip(id,img,name,active){
+  const b=document.createElement('button');
+  b.className='cat-chip'+(active?' active':'');
+  b.dataset.cat=id;
+  if(img){const i=document.createElement('img');i.src=img;b.appendChild(i);}
+  b.appendChild(document.createTextNode(name));
+  b.onclick=()=>filterCat(id,b);
+  return b;
+}
+
+async function loadMenu(){
+  let url='/api/menu/?';
+  if(activeCat!=='all') url+='category='+activeCat+'&';
+  if(sort) url+='sort='+sort;
+  const r=await fetch(url);const d=await r.json();
+  allItems=d.items;renderMenu();await syncCart();
+}
+function renderMenu(){
+  const sec=document.getElementById('menu-secs');sec.innerHTML='';
+  if(activeCat!=='all'){
+    const cat=allCats.find(c=>c.id==activeCat);
+    addSection(sec,cat?cat.name:'',allItems,'sec-'+activeCat);
+  } else {
+    const grp={};
+    allItems.forEach(i=>{(grp[i.category_id]=grp[i.category_id]||[]).push(i)});
+    allCats.forEach(c=>{
+      if(!grp[c.id]||!grp[c.id].length) return;
+      addSection(sec,c.name,grp[c.id],'sec-'+c.id);
+    });
+  }
+}
+function addSection(parent,title,items,id){
+  const d=document.createElement('div');d.id=id;
+  const h=document.createElement('h2');h.className='section-head';h.textContent=title;d.appendChild(h);
+  const g=document.createElement('div');g.className='menu-grid';
+  items.forEach(i=>g.appendChild(makeCard(i)));d.appendChild(g);parent.appendChild(d);
+}
+function makeCard(item){
+  const inCart=cart[item.id]||0;
+  const c=document.createElement('div');c.className='card';
+  c.onclick=()=>openItem(item.id);
+  c.innerHTML=`
+    <div class="card-img-wrap">
+      <img src="${item.image}" alt="${item.name}" loading="lazy" onerror="this.src='/static/img/no-food.png'">
+      ${!item.is_available?'<span class="unavail-badge">Mavjud emas</span>':''}
+    </div>
+    <div class="card-body">
+      <div class="card-price">${item.price_formatted} UZS</div>
+      <div class="card-name">${item.name}</div>
+      ${item.weight?'<div class="card-weight">'+item.weight+'</div>':''}
+      <div onclick="event.stopPropagation()">
+        ${inCart>0
+          ?`<div class="qty-ctrl"><button class="qty-b" onclick="cartAct(${item.id},'remove')">−</button><span class="qty-n">${inCart}</span><button class="qty-b" onclick="cartAct(${item.id},'add')">+</button></div>`
+          :`<button class="add-btn" onclick="cartAct(${item.id},'add')">+ Qo'shish</button>`}
+      </div>
+    </div>`;
+  return c;
+}
+
+// Scroll: show sticky cat-nav when cat-wrap scrolled past
+window.addEventListener('scroll',()=>{
+  const cw=document.getElementById('cat-wrap');
+  const cn=document.getElementById('cat-nav');
+  if(!cw||!cn) return;
+  const bottom=cw.getBoundingClientRect().bottom;
+  if(bottom<=64){cn.style.display='flex';}
+  else{cn.style.display='none';}
+});
+
+// Cart
+async function syncCart(){
+  const r=await fetch('/api/cart/');const d=await r.json();
+  cart={};d.items.forEach(i=>{cart[i.id]=i.quantity});updCartNav(d.total);
+}
+function updCartNav(total){
+  const totalQty=Object.values(cart).reduce((a,b)=>a+b,0);
+  document.getElementById('cart-nav-total').textContent=total>0?fmtPrice(total)+' UZS':'0 UZS';
+  const badge=document.getElementById('cart-count');
+  if(totalQty>0){badge.style.display='flex';badge.textContent=totalQty}
+  else badge.style.display='none';
+}
+async function cartAct(id,action){
+  const r=await fetch('/api/cart/update/',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':csrfToken()},body:JSON.stringify({item_id:id,action})});
+  const d=await r.json();
+  if(action==='add') showToast("Savatga qo'shildi");
+  cart[id]=(cart[id]||0)+(action==='add'?1:-1);
+  if(cart[id]<=0) delete cart[id];
+  updCartNav(d.total_price);renderMenu();
+  if(document.getElementById('cart-panel').classList.contains('open')) refreshCartPanel();
+}
+async function clearCart(){
+  await fetch('/api/cart/update/',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':csrfToken()},body:JSON.stringify({action:'clear'})});
+  cart={};updCartNav(0);renderMenu();refreshCartPanel();
+}
+async function openCart(){
+  document.getElementById('cart-panel').classList.add('open');
+  document.getElementById('cart-bd').classList.add('open');
+  await refreshCartPanel();
+}
+async function refreshCartPanel(){
+  const r=await fetch('/api/cart/');const d=await r.json();
+  const body=document.getElementById('cart-body');const foot=document.getElementById('cart-foot');
+  if(!d.items.length){body.innerHTML=`<div class="cart-empty"><span class="emoji">🛒</span><p>Savat bo'sh</p></div>`;foot.style.display='none';return;}
+  body.innerHTML='';
+  d.items.forEach(item=>{
+    const el=document.createElement('div');el.className='citem';
+    el.innerHTML=`<img src="${item.image}" onerror="this.src='/static/img/no-food.png'">
+    <div class="citem-info"><div class="citem-name">${item.name}</div><div class="citem-price">${fmtPrice(item.price)} UZS · ${item.weight||''}</div></div>
+    <div class="cart-qty-ctrl">
+      <button class="cart-qty-b" onclick="cartAct(${item.id},'remove')">−</button>
+      <span class="cart-qty-n">${item.quantity}</span>
+      <button class="cart-qty-b" onclick="cartAct(${item.id},'add')">+</button>
+    </div>`;
+    body.appendChild(el);
+  });
+  foot.style.display='block';
+  document.getElementById('c-sum').textContent=fmtPrice(d.total)+' UZS';
+  document.getElementById('c-pay').textContent=fmtPrice(d.total)+' UZS';
+}
+function closeCart(){document.getElementById('cart-panel').classList.remove('open');document.getElementById('cart-bd').classList.remove('open');}
+
+// ===== CHECKOUT MODAL =====
+let checkoutOrderType = 'delivery';
+
+function setCheckoutType(tp){
+  checkoutOrderType = tp;
+  document.getElementById('ot-delivery').classList.toggle('active', tp==='delivery');
+  document.getElementById('ot-pickup').classList.toggle('active', tp==='pickup');
+  document.getElementById('address-section').style.display = tp==='delivery' ? 'block' : 'none';
+}
+
+function closeCheckoutOv(e){if(e.target===document.getElementById('checkout-ov'))closeOv('checkout-ov')}
+
+async function openCheckoutModal(){
+  if(!curUser){closeCart();openLogin();showToast("Buyurtma berish uchun tizimga kiring!");return}
+  const r=await fetch('/api/cart/');const d=await r.json();
+  if(!d.items||d.items.length===0){showToast("Savat bo'sh!");return}
+
+  // Fill summary
+  let html='';
+  for(const it of d.items){
+    html+=`<div class="co-row"><span>${it.name} × ${it.quantity}</span><span>${fmtPrice(it.subtotal)} UZS</span></div>`;
+  }
+  document.getElementById('checkout-items-list').innerHTML=html;
+  document.getElementById('checkout-total').textContent=fmtPrice(d.total)+' UZS';
+
+  // Reset
+  checkoutOrderType=orderType||'delivery';
+  setCheckoutType(checkoutOrderType);
+  document.getElementById('checkout-comment').value='';
+
+  closeCart();
+  document.getElementById('checkout-ov').classList.add('open');
+}
+
+async function getMyLocation(){
+  const btn=document.getElementById('loc-btn');
+  if(!navigator.geolocation){showToast("Brauzer joylashuvni qo'llab-quvvatlamaydi");return}
+  btn.innerHTML='<span class="loc-loading">⏳</span>';
+  btn.disabled=true;
+  navigator.geolocation.getCurrentPosition(
+    async(pos)=>{
+      const lat=pos.coords.latitude, lon=pos.coords.longitude;
+      try{
+        const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&accept-language=uz`);
+        const d=await r.json();
+        const addr=d.display_name||`${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+        document.getElementById('checkout-address').value=addr;
+        showToast("📍 Manzil aniqlandi!");
+      }catch{
+        document.getElementById('checkout-address').value=`${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+        showToast("📍 Koordinatalar olindi");
+      }
+      btn.innerHTML='📍';btn.disabled=false;
+    },
+    (err)=>{
+      btn.innerHTML='📍';btn.disabled=false;
+      showToast("Joylashuvni aniqlab bo'lmadi. Ruxsat bering yoki qo'lda kiriting.");
+    },
+    {timeout:10000}
+  );
+}
+
+async function placeOrderFinal(){
+  const btn=document.getElementById('place-order-btn');
+  const address=document.getElementById('checkout-address').value.trim();
+  const comment=document.getElementById('checkout-comment').value.trim();
+
+  if(checkoutOrderType==='delivery' && !address){
+    document.getElementById('checkout-address').style.borderColor='var(--red)';
+    showToast("Iltimos, yetkazish manzilini kiriting!");
+    return;
+  }
+  document.getElementById('checkout-address').style.borderColor='';
+
+  btn.disabled=true;btn.textContent='Yuborilmoqda...';
+
+  const r=await fetch('/api/order/place/',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':csrfToken()},body:JSON.stringify({order_type:checkoutOrderType,address,comment})});
+  const d=await r.json();
+
+  btn.disabled=false;btn.textContent='Buyurtma berish';
+
+  if(d.success){
+    closeOv('checkout-ov');
+    cart={};updCartNav(0);renderMenu();
+    document.getElementById('success-ov').classList.add('open');
+  } else if(d.error==='not_authenticated'){
+    closeOv('checkout-ov');openLogin();
+  } else {
+    showToast("Xatolik yuz berdi. Qayta urinib ko'ring.");
+  }
+}
+
+async function checkout(){
+  if(!curUser){closeCart();openLogin();showToast("Buyurtma berish uchun tizimga kiring!");return}
+  openCheckoutModal();
+}
+
+
+// Filter
+function openFilter(){document.getElementById('filter-ov').classList.add('open')}
+function closeFilterOv(e){if(e.target===document.getElementById('filter-ov'))document.getElementById('filter-ov').classList.remove('open')}
+function pickSort(v){sort=v;document.querySelectorAll('.radio').forEach(r=>r.classList.remove('on'));const el=document.getElementById('r-'+v);if(el)el.classList.add('on')}
+function resetSort(){sort='';document.querySelectorAll('.radio').forEach(r=>r.classList.remove('on'))}
+function applySort(){document.getElementById('filter-ov').classList.remove('open');loadMenu()}
+function filterCat(id,btn){
+  activeCat=id;
+  document.querySelectorAll('.cat-chip').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  else document.querySelectorAll('.cat-chip').forEach(b=>{if(b.dataset.cat==id)b.classList.add('active')});
+  document.querySelectorAll('.cat-nav-item').forEach((b,i)=>{
+    b.classList.toggle('active',allCats[i]&&allCats[i].id==id);
+  });
+  loadMenu();
+  if(id!=='all'){setTimeout(()=>{const s=document.getElementById('sec-'+id);if(s)s.scrollIntoView({behavior:'smooth'})},100)}
+}
+
+// Item modal (image 4 style)
+async function openItem(id){
+  const r=await fetch('/api/item/'+id+'/');const item=await r.json();
+  curItem=item;mQtyVal=1;
+  document.getElementById('im-img').src=item.image;
+  document.getElementById('im-name').textContent=item.name;
+  document.getElementById('im-desc').textContent=item.ingredients||item.description||'';
+  document.getElementById('im-avail').innerHTML=item.is_available
+    ?`<span class="avail-badge">✓ Sotuvda bor</span>`
+    :`<span class="unavail-txt">Mavjud emas</span>`;
+  let sh='';for(let i=0;i<5;i++) sh+=`<span class="star${i<Math.round(item.rating)?'':' empty'}">${i<Math.round(item.rating)?'★':'☆'}</span>`;
+  sh+=`<span class="rating-num">${item.rating}</span><span class="reviews-txt">${item.reviews_count>0?item.reviews_count+' ta sharh':'Sharhlar yo\'q'}</span>`;
+  document.getElementById('im-stars').innerHTML=sh;
+  document.getElementById('im-price').textContent=item.price_formatted+' UZS';
+  document.getElementById('im-qty').textContent=1;
+  document.getElementById('item-ov').classList.add('open');
+}
+function mQty(d){mQtyVal=Math.max(1,mQtyVal+d);document.getElementById('im-qty').textContent=mQtyVal}
+async function addFromModal(){
+  if(!curItem)return;
+  for(let i=0;i<mQtyVal;i++){
+    await fetch('/api/cart/update/',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':csrfToken()},body:JSON.stringify({item_id:curItem.id,action:'add'})});
+  }
+  const r=await fetch('/api/cart/');const d=await r.json();
+  cart[curItem.id]=(cart[curItem.id]||0)+mQtyVal;
+  updCartNav(d.total);closeOv('item-ov');renderMenu();showToast("Savatga qo'shildi");
+}
+
+// Login — ism va familya orqali kirish
+function openLogin(){document.getElementById('login-ov').classList.add('open');setTimeout(()=>document.getElementById('reg-fn').focus(),100)}
+function closeOv(id){document.getElementById(id).classList.remove('open')}
+
+async function registerUser(){
+  const fn=document.getElementById('reg-fn').value.trim();
+  const ln=document.getElementById('reg-ln').value.trim();
+  if(!fn){showToast("Ismingizni kiriting");return}
+  if(!ln){showToast("Familyangizni kiriting");return}
+  const btn=document.querySelector('#s-name .submit-btn');
+  btn.disabled=true;btn.textContent='Saqlanmoqda...';
+  try{
+    const r=await fetch('/auth/register/',{method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':csrfToken()},body:JSON.stringify({first_name:fn,last_name:ln})});
+    const d=await r.json();
+    if(d.success){
+      curUser=d.user;
+      document.getElementById('reg-fn').value='';
+      document.getElementById('reg-ln').value='';
+      closeOv('login-ov');
+      updUserNav();
+      showToast('Xush kelibsiz, '+fn+'!');
+    } else {
+      showToast(d.error||'Xatolik yuz berdi');
+    }
+  } catch(e){showToast('Xatolik yuz berdi');}
+  btn.disabled=false;btn.textContent='Kirish';
+}
+function updUserNav(){
+  if(curUser){
+    document.getElementById('login-btn').style.display='none';
+    document.getElementById('user-wrap').style.display='block';
+    document.getElementById('user-lbl').textContent=curUser.first_name||'Foydalanuvchi';
+  } else {
+    document.getElementById('login-btn').style.display='block';
+    document.getElementById('user-wrap').style.display='none';
+  }
+}
+
+// Search
+function openSearch(){document.getElementById('search-ov').classList.add('open');document.getElementById('srch-inp').focus()}
+function closeSearch(){document.getElementById('search-ov').classList.remove('open')}
+function closeSearchOv(e){if(e.target===document.getElementById('search-ov'))closeSearch()}
+function doSearch(q){
+  const res=document.getElementById('srch-res');
+  if(!q){res.innerHTML='';return}
+  const fl=allItems.filter(i=>i.name.toLowerCase().includes(q.toLowerCase()));
+  res.innerHTML='';
+  fl.slice(0,8).forEach(item=>{
+    const el=document.createElement('div');el.className='sres';
+    el.innerHTML=`<img src="${item.image}" onerror="this.src='/static/img/no-food.png'"><div><div class="sres-name">${item.name}</div><div class="sres-price">${item.price_formatted} UZS</div></div>`;
+    el.onclick=()=>{closeSearch();openItem(item.id)};res.appendChild(el);
+  });
+  if(!fl.length) res.innerHTML='<div style="padding:20px;text-align:center;color:var(--gray3);font-weight:600">Hech narsa topilmadi</div>';
+}
+
+// Utils
+function fmtPrice(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')}
+function csrfToken(){let v=null;document.cookie.split(';').forEach(c=>{c=c.trim();if(c.startsWith('csrftoken='))v=decodeURIComponent(c.slice(10))});return v}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}
+
+async function checkUser(){
+  const r=await fetch('/auth/user-info/');const d=await r.json();
+  if(d.authenticated){curUser=d;updUserNav()}
+}
+
+async function init(){await loadCats();await loadMenu();checkUser();}
+init();
+</script>
+</body>
+</html>
